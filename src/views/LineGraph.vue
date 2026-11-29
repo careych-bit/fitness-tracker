@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted } from "vue"
+import { computed, ref } from "vue"
 
 import {
   Chart as ChartJS,
@@ -9,9 +9,11 @@ import {
   LineElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
+  TimeScale
 } from 'chart.js'
 import { Line } from 'vue-chartjs'
+import 'chartjs-adapter-date-fns';
 
 ChartJS.register(
   CategoryScale,
@@ -20,37 +22,28 @@ ChartJS.register(
   LineElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
+  TimeScale
 )
 
-const props = defineProps(["data"]);
+const props = defineProps(["data", "goal"]);
 
-// console.log("data: ", typeof props.data, props.data);
 
-// check user state
+// check user state?
 
 const sortedData = computed(() => {
     if (props.data == null){
         return "No data to display";
     }
 
-    const linedata = [];
-    const xAxis = [];
+    const linedata = []
     for (const d of props.data) {
-        linedata.push(
-            {
-                date: d.Date,
-                duration: d.Duration
-            }
-        )
-
-        xAxis.push(d.Date)
-        // console.log("d.Date: ", d.Date, " d.Duration: ", d.Duration)
-        // console.log("d: ", Object.values(d))
+        if(d.Completion || d.Completed_At !== null){
+            linedata.push(
+                d
+            )
+        }
     }
-    console.log("xAxis: ", xAxis)
-    // console.log("linedata: ", typeof linedata, linedata)
-
 
     const chartConfig = {
         data: {
@@ -58,20 +51,32 @@ const sortedData = computed(() => {
             label: "Workout Duration Over Time",
             data: linedata
         }],
-        labels: [],
+        
         },
         options: {
             parsing: {
-                xAxisKey: "date",
-                yAxisKey: "duration"
+                xAxisKey: "Date",
+                yAxisKey: "Duration"
             },
             responsive: true,
-            maintainAspectRatio: true
+            maintainAspectRatio: true,
+            scales: {
+                x: {
+                    min: props.goal.Start_Date,
+                    max: props.goal.Target_Date,
+                    type: "time",
+                    time: {
+                        unit: "day",
+                        displayFormats:{
+                            day: "MMM d"
+                        }
+                    }
+                }
+            }
         }
     
     }
 
-    console.log("Chart: ", chartConfig)
     return chartConfig
 })
 
