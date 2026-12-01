@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 
 import { useAuthStore } from '@/stores/authStore'
@@ -25,55 +25,88 @@ const goalStore = useGoalStore();
 
 const { goals } = storeToRefs(goalStore);
 const { user: currentUser } = storeToRefs(authStore)
-
-const selectedGoal = ref(null)
-const currDate = new Date()
-const selectedWeek = ref({
-  startOfWeek: new Date(currDate.setDate(currDate.getDate() - currDate.getDay())),
-  endOfWeek: new Date(currDate.setDate(currDate.getDate() + (6 - currDate.getDay())))
-})
-const selectedMonth = ref({
-  Month: new Date(),
-})
-const timeFrame = ref(0)
-
 const errorMessage = ref('')
 const isLoading = ref(false)
 const workoutFullData = ref([])
 
-const prevMonth = () => {
-  const prevDate = new Date(selectedMonth.value.Month.setMonth(selectedMonth.value.Month.getMonth() - 1))
-  return selectedMonth.value = {
-    Month: prevDate
+const selectedGoal = ref(null)
+const currDate = new Date()
+// source: https://stackoverflow.com/questions/5210376/how-to-get-first-and-last-day-of-the-current-week-in-javascript
+const selectedWeek = ref({
+  startOfWeek: new Date(currDate.setDate(currDate.getDate() - currDate.getDay())),
+  endOfWeek: new Date(currDate.setDate(currDate.getDate() + (6 - currDate.getDay())))
+})
+const selectedMonth = ref(new Date)
+const timeFrame = ref(0)
+
+const selectedGoalP = ref(null)
+const selectedWeekP = ref({
+  startOfWeek: new Date(currDate.setDate(currDate.getDate() - currDate.getDay())),
+  endOfWeek: new Date(currDate.setDate(currDate.getDate() + (6 - currDate.getDay())))
+})
+const selectedMonthP = ref(new Date())
+const timeFrameP = ref(0)
+
+const exercises = ref()
+
+const possibleWeekExercises = ((startTime, endTime) => {
+  exercises.value = new Set()
+  for(const d of workoutFullData.value){
+    if(d.Completed_At !== null){
+      if(d.Completed_At.toDate().setHours(0,0,0,0) >= startTime.setHours(0,0,0,0) && d.Completed_At.toDate().setHours(0,0,0,0) <= endTime.setHours(0,0,0,0)){
+        for(const ex of d.Exercises){
+          exercises.value.add(ex.Name)
+        }
+      }    
+    }
   }
+  return exercises
+})
+
+const possibleGoalExercises = ((startTime, endTime) => {
+  exercises.value = new Set()
+  for(const d of workoutFullData.value){
+    if(d.Completed_At !== null){
+      console.log("dates out, ", new Date(startTime.Start_Date + "T00:00:00"))
+      if(d.Completed_At.toDate().setHours(0,0,0,0) >= new Date(startTime.Start_Date + "T00:00:00") && d.Completed_At.toDate().setHours(0,0,0,0) <= new Date(endTime.Target_Date + "T00:00:00")){
+        for(const ex of d.Exercises){
+          console.log("in, ", ex.Name)
+          exercises.value.add(ex.Name)
+        }
+      }    
+    }
+  }
+  return exercises
+})
+
+
+const prevMonth = (date) => {
+  return new Date(date.setMonth(date.getMonth() - 1))
 }
 
-const nextMonth = () => {
-  const nextDate = new Date(selectedMonth.value.Month.setMonth(selectedMonth.value.Month.getMonth() + 1))
-  return selectedMonth.value = {
-    Month: nextDate
-  }
+const nextMonth = (date) => {
+  return new Date(date.setMonth(date.getMonth() + 1))
 }
 
-const prevWeek = () => {
-  const start = selectedWeek.value.startOfWeek.getDate() - 7
-  const end = selectedWeek.value.endOfWeek.getDate() - 7
+const prevWeek = (date) => {
+  const start = date.startOfWeek.getDate() - 7
+  const end = date.endOfWeek.getDate() - 7
   
-  const startDate = new Date(selectedWeek.value.startOfWeek.setDate(start))
-  const endDate = new Date(selectedWeek.value.endOfWeek.setDate(end))
-  return selectedWeek.value = {
+  const startDate = new Date(date.startOfWeek.setDate(start))
+  const endDate = new Date(date.endOfWeek.setDate(end))
+  return {
     startOfWeek: startDate,
     endOfWeek: endDate
   }
 }
 
-const nextWeek = () => {
-  const start = selectedWeek.value.startOfWeek.getDate() + 7
-  const end = selectedWeek.value.endOfWeek.getDate() + 7
+const nextWeek = (date) => {
+  const start = date.startOfWeek.getDate() + 7
+  const end = date.endOfWeek.getDate() + 7
   
-  const startDate = new Date(selectedWeek.value.startOfWeek.setDate(start))
-  const endDate = new Date(selectedWeek.value.endOfWeek.setDate(end))
-  return selectedWeek.value = {
+  const startDate = new Date(date.startOfWeek.setDate(start))
+  const endDate = new Date(date.endOfWeek.setDate(end))
+  return {
     startOfWeek: startDate,
     endOfWeek: endDate
   }
@@ -140,6 +173,7 @@ watch(
     { immediate: true }
 )
 
+
 </script>
 
 
@@ -175,17 +209,17 @@ watch(
             
             <div v-if="timeFrame == 1" class="weekPicker">
               <label for="week">Select a week: </label>
-              <input type="button" @click="prevWeek" value="<">
-              <p>Week of {{ selectedWeek.startOfWeek.getMonth() }} {{ selectedWeek.startOfWeek.getDate() }}
-                to {{ selectedWeek.endOfWeek.getMonth() }} {{ selectedWeek.endOfWeek.getDate() }}</p>
-              <input type="button" @click="nextWeek" value=">">
+              <input type="button" @click="selectedWeek = prevWeek(selectedWeek)" value="<">
+              <p>Week of {{ selectedWeek.startOfWeek.toLocaleString("default", {month: "short"}) }} {{ selectedWeek.startOfWeek.getDate() }}
+                to {{ selectedWeek.endOfWeek.toLocaleString("default", {month: "short"}) }} {{ selectedWeek.endOfWeek.getDate() }}</p>
+              <input type="button" @click="selectedWeek = nextWeek(selectedWeek)" value=">">
             </div>
 
             <div v-if="timeFrame == 2" class="monthPicker">
               <label for="month">Select a month: </label>
-              <input type="button" @click="prevMonth" id="month" name="month" value="<">
-              <p>{{ selectedMonth.Month.toLocaleString("default", {month: "short"}) }} {{ selectedMonth.Month.getFullYear() }}</p>
-              <input type="button" @click="nextMonth" id="month" name="month" value=">">
+              <input type="button" @click="selectedMonth = prevMonth(selectedMonth)" id="monthButton" name="month" value="<">
+              <p>{{ selectedMonth.toLocaleString("default", {month: "short"}) }} {{ selectedMonth.getFullYear() }}</p>
+              <input type="button" @click="selectedMonth = nextMonth(selectedMonth)" id="month" name="month" value=">">
             </div>
             
           </div>
@@ -199,8 +233,56 @@ watch(
             <div class="reg-stats-header">
               <h2>Progress Statistics</h2>
             </div>
+            <div>
+              <label for="TimeFrameP">Pick a time frame: </label>
+              <input type="radio" name="TimeFrameP" :value=1 v-model="timeFrameP">Weeks</input>
+              <input type="radio" name="TimeFrameP" :value=2 v-model="timeFrameP">Months</input>
+              <input type="radio" name="TimeFrameP" :value=3 v-model="timeFrameP">Goals</input>
+
+              <div v-if="timeFrameP == 3" class="goal-dropdown-button">
+                <label for="selectGoal">Select a goal: </label>
+                  <select id="selectGoal" v-model="selectedGoalP" @change="possibleGoalExercises(selectedGoalP.Start_Date, selectedGoalP.Target_Date)">
+                    <option v-if="goals.length !== 0" v-for="goal in goals" :key="goal.id" :value="goal"> 
+                      {{ goal.Target }} workouts, from {{ goal.Start_Date }} to {{ goal.Target_Date }}
+                    </option>
+                    <option v-else :value="null">
+                      No goals to select from
+                    </option>
+                  </select>    
+              </div>  
+            
+              <div v-if="timeFrameP == 1" class="weekPicker">
+                <label for="week">Select a week: </label>
+                <input type="button" @click="selectedWeekP = prevWeek(selectedWeekP); possibleWeekExercises(selectedWeekP.startOfWeek, selectedWeekP.endOfWeek)" value="<">
+                <p>Week of {{ selectedWeekP.startOfWeek.toLocaleString("default", {month: "short"}) }} {{ selectedWeekP.startOfWeek.getDate() }}
+                  to {{ selectedWeekP.endOfWeek.toLocaleString("default", {month: "short"}) }} {{ selectedWeekP.endOfWeek.getDate() }}</p>
+                <input type="button" @click="selectedWeekP = nextWeek(selectedWeekP); possibleWeekExercises(selectedWeekP.startOfWeek, selectedWeekP.endOfWeek)" value=">">
+              </div>
+              
+              <!-- <div v-if="timeFrameP == 2" class="monthPicker">
+                <label for="month">Select a month: </label>
+                <input type="button" @click="selectedMonthP = prevMonth(selectedMonthP)" id="monthButton" name="month" value="<">
+                <p>{{ selectedMonthP.toLocaleString("default", {month: "short"}) }} {{ selectedMonthP.getFullYear() }}</p>
+                <input type="button" @click="selectedMonthP = nextMonth(selectedMonthP)" id="month" name="month" value=">">
+              </div> -->
+
+              <div v-if="timeFrameP !== 0" class="exerciseDropDown">
+                <label>
+                  <select>
+                    <option></option>
+                  </select>
+                </label>
+              </div>
+            </div>
           </div>
-          <article class="reg-stats-output-card">AHHHHH</article>
+
+          <div>{{ exercises }}</div>
+
+          <article class="reg-stats-output-card">
+            <div class="LineGraphChart">
+              <LineGraph :data="workoutFullData" :goal="selectedGoalP" :timeFrame="timeFrameP" :week="selectedWeekP" :month="selectedMonthP"></LineGraph>
+            </div>
+          </article>
         </div>
       </section>
     </div>

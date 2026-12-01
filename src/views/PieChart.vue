@@ -40,7 +40,6 @@ function sumCategory (data) {
             categories[cat] += 1
 
         }
-    console.log("categories, ", categories)
     }
     return categories
 }
@@ -56,10 +55,7 @@ const sortedData = computed (() => {
     if(props.timeFrame == 1){
         for (const d of props.data){
             if(d.Completed_At !== null){
-                console.log("week out ", d)
-
-                if(d.Completed_At.toDate() <= props.week.endOfWeek && d.Completed_At.toDate() >= props.week.startOfWeek){
-                    console.log("week in ", d)
+                if(d.Completed_At.toDate().setHours(0,0,0,0) >= props.week.startOfWeek.setHours(0,0,0,0) && d.Completed_At.toDate().setHours(0,0,0,0) <= props.week.endOfWeek.setHours(0,0,0,0)){
                     chartData.push( d )
                 }
             }
@@ -70,7 +66,7 @@ const sortedData = computed (() => {
     if(props.timeFrame == 2){
         for (const d of props.data){
             if(d.Completed_At !== null){
-                if(d.Completed_At.toDate().getMonth(0) == props.month.Month.getMonth()){
+                if(d.Completed_At.toDate().getMonth() == props.month.getMonth()){
                     console.log("inside month, ", d)
                     chartData.push( d )
                 }
@@ -79,24 +75,17 @@ const sortedData = computed (() => {
     }
     
     // Sort by start and end date of goal
-    console.log("goals ", props.goal)
-
     if(props.timeFrame == 3 && props.goal !== null){
-        console.log("start and end ", typeof props.goal.Start_Date, typeof props.goal.Target_Date)
-        console.log("goals  value ", props.goal.value)
         for (const d of props.data){
             if(d.Completed_At !== null){
-                console.log("out if ", d)
-                console.log("completed ", d.Completed_At.toDate())
-                if(d.Completed_At.toDate() >= new Date(props.goal.Start_Date) && d.Completed_At.toDate() <= new Date(props.goal.Target_Date)){
-                    console.log("inside goal, ", d)
+                // source https://www.reddit.com/r/learnjavascript/comments/11gzehq/javascript_returning_1_day_less/  
+                if(d.Completed_At.toDate().setHours(0,0,0,0) >= new Date(props.goal.Start_Date + "T00:00:00") && d.Completed_At.toDate().setHours(0,0,0,0) <= new Date(props.goal.Target_Date + "T00:00:00")){
                     chartData.push( d )
                 }
             }
         }
     }
 
-    console.log("cahrdata, ", chartData)
     const catData = sumCategory(chartData)
 
 
