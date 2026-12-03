@@ -26,7 +26,7 @@ ChartJS.register(
   TimeScale
 )
 
-const props = defineProps(["data", "goal", "timeFrame", "week", "month"]);
+const props = defineProps(["data", "goal", "timeFrame", "week", "month", "exercise"]);
 
 const minAxis = ref(new Date())
 const maxAxis = ref(new Date())
@@ -73,32 +73,82 @@ function getMaxMonthDay (date) {
 
 
 const sortedData = computed(() => {
-    if (props.data == null){
+    if (props.data === undefined){
         return
     }
+    if(props.exercise === null){
+        return
+    }
+
+    // check if workout is completed
+    // check if workout has selected exercise exercise 
+    // check if exercise is strength or cardio
+    // check entries for max weight
+    // add to new object for strength { x:(date completed) y:(max weight) r: (reps of max weight)}
+    // add to new object for cardio { x:(date completed) y:(distance)}
 
     const linedata = []
     for (const d of props.data) {
         if(d.Completion || d.Completed_At !== null){
-            linedata.push(
-                d
-            )
+            for(const ex of d.Exercises){
+                if(ex.Exercise_ID === props.exercise.ID){
+                    if(ex.Type === "strength"){
+                        const maxWeight = ex.Entries.reduce((a, b) => {
+                            console.log("a, b", a, b)
+                            if(a.weight > b.weight){
+                                return a.weight
+                            }
+                            else {
+                                return b.weight
+                            }
+                        })
+                        console.log("max weight, ", maxWeight)
+                        linedata.push({
+                            x: d.Completed_At,
+                        })
+                    }
+                    else if(ex.Type === "cardio"){
+                        const maxDistance = ex.Entries.reduce((a, b) => {
+                            a.distance - b.distance
+                        })
+                        console.log("max distance, ", maxDistance)
+                        linedata.push({
+                            x: d.Completed_At,
+                            y: maxDistance.distance,
+                            r: maxDistance.duration
+                        })  
+
+                    }
+                }
+            }
         }
+            
     }
 
-    linedata.sort((a, b) => {
-        if(a.Date > b.Date){
-            return 1
-        }
-        if(a.Date < b.Date){
-            return -1
-        }
-        else {
-            return 0
-        }
-    })
+    // const linedata = props.data.filter((element) => {
+    //     if(element.Completion === true){ 
+    //         for(const ex of element.Exercises){
+    //             if(ex.Exercise_ID === props.exercise.ID){
+    //                 return element
+    //             }
+    //         }
+            
+    //     }
+    // })
 
-    console.log("min and max ", minAxis.value, maxAxis.value)
+    // linedata.sort((a, b) => {
+    //     if(a.Date > b.Date){
+    //         return 1
+    //     }
+    //     if(a.Date < b.Date){
+    //         return -1
+    //     }
+    //     else {
+    //         return 0
+    //     }
+    // })
+
+    // console.log("min and max ", minAxis.value, maxAxis.value)
     const chartConfig = {
         data: {
         datasets: [{
@@ -130,12 +180,12 @@ const chartOptions = computed(() => {
     // }
 
     if (props.goal !== null && props.timeFrame === 3){
-        console.log("goal, ", props.goal.Start_Date, props.goal.Target_Date)
+        // console.log("goal, ", props.goal.Start_Date, props.goal.Target_Date)
         minAxis.value = props.goal.Start_Date
         maxAxis.value = props.goal.Target_Date
     }
 
-    console.log("min and max ", minAxis.value, maxAxis.value)
+    // console.log("min and max ", minAxis.value, maxAxis.value)
     const optConfig = {
         options: {
             parsing: {
@@ -172,8 +222,8 @@ const chartOptions = computed(() => {
 
 <template>
     <main>
-        <div class="linegraph-div">
-            <Line v-if="props.timeFrame !== 0" id="linegraph" :data="sortedData.data" :options="chartOptions.options">Cannot load chart</Line>
+        <div class="linegraph-div" v-if="props.timeFrame !== 0">
+            <Line v-if="sortedData !== undefined" id="linegraph" :data="sortedData.data" :options="chartOptions.options">Cannot load chart</Line>
         </div>
     </main>
 </template>

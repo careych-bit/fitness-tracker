@@ -45,7 +45,7 @@ function sumCategory (data) {
 }
 
 const sortedData = computed (() => {
-    if (props.data == null){
+    if (props.data === null){
         return
     }
 
