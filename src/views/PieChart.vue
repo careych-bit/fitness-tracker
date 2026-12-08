@@ -41,6 +41,8 @@ function sumCategory (data) {
 
         }
     }
+
+    
     return categories
 }
 
@@ -67,7 +69,6 @@ const sortedData = computed (() => {
         for (const d of props.data){
             if(d.Completed_At !== null){
                 if(d.Completed_At.toDate().getMonth() == props.month.getMonth()){
-                    console.log("inside month, ", d)
                     chartData.push( d )
                 }
             }
@@ -95,7 +96,7 @@ const sortedData = computed (() => {
     const chartConfig = { 
         labels: label,
         datasets: [{
-            label: "Pie Chart",
+            label: "Exercise Type Breakdown",
             data: dataset,
             backgroundColor: [
                 "rgba(204, 121, 167, 1)",
@@ -127,7 +128,7 @@ const dataOptions = computed (() => {
 
 <template>
     <div id="piechart-div">
-        <Pie :data="sortedData" :options="dataOptions">Cannot load chart.</Pie>
-        <!-- <p v-else>No data to generate chart.</p> -->
+        <Pie v-if="sortedData !== undefined" :data="sortedData" :options="dataOptions">Cannot load chart.</Pie>
+        <p v-else>Nothing to show.</p>
     </div>
 </template>

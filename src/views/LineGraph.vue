@@ -30,49 +30,82 @@ const props = defineProps(["data", "goal", "timeFrame", "week", "month", "exerci
 
 const minAxis = ref(new Date())
 const maxAxis = ref(new Date())
-const topSetData = ref()
-const botSetData = ref()
-const maxRepData = ref()
 
 
-function getMaxMonthDay (date) {
-    console.log("get max date, ", date)
-    switch (date.getMonth()) {
-        case (0):
-            return new Date(date.getFullYear(), 0, 31, 23, 59, 59).toLocaleString("default")
-        case (1):
-            // source: https://www.geeksforgeeks.org/javascript/javascript-program-to-check-if-a-given-year-is-leap-year/
-            if(date.getFullYear() % 100 === 0? date.getFullYear() % 400 === 0: date.getFullYear() % 4 === 0){
-                return new Date(date.getFullYear(), 1, 29, 23, 59, 59).toLocaleString("default")
-            }
-            else {
-                return new Date(date.getFullYear(), 1, 28, 23, 59, 59).toLocaleString("default")
-            }
-        case (2):
-            return new Date(date.getFullYear(), 2, 31, 23, 59, 59).toLocaleString("default")
-        case (3):
-            return new Date(date.getFullYear(), 3, 30, 23, 59, 59).toLocaleString("default")
-        case (4):
-            return new Date(date.getFullYear(), 4, 31, 23, 59, 59).toLocaleString("default")
-        case (5):
-            return new Date(date.getFullYear(), 5, 30, 23, 59, 59).toLocaleString("default")
-        case (6):
-            return new Date(date.getFullYear(), 6, 31, 23, 59, 59).toLocaleString("default")
-        case (7):
-            return new Date(date.getFullYear(), 7, 31, 23, 59, 59).toLocaleString("default")
-        case (8):
-            return new Date(date.getFullYear(), 8, 30, 23, 59, 59).toLocaleString("default")
-        case (9):
-            return new Date(date.getFullYear(), 9, 31, 23, 59, 59).toLocaleString("default")
-        case (10):
-            return new Date(date.getFullYear(), 10, 30, 23, 59, 59).toLocaleString("default")
-        case (11):
-            return new Date(date.getFullYear(), 11, 31, 23, 59, 59).toLocaleString("default")
-    }
+function getTimeFrame (dataList) {
+    const newDataList = dataList.filter((d) => {
+        if(d.Completion === true){
+            if(props.timeFrame === 1){
+                if(d.Completed_At.toDate().setHours(0,0,0,0) >= props.week.startOfWeek.setHours(0,0,0,0) && d.Completed_At.toDate().setHours(0,0,0,0) <= props.week.endOfWeek.setHours(0,0,0,0)){
+                    return d
+                }  
+            } 
+            if(props.timeFrame === 3 && props.goal !== null){
+                if(d.Completed_At.toDate().setHours(0,0,0,0) >= new Date(props.goal.Start_Date + "T00:00:00") && d.Completed_At.toDate().setHours(0,0,0,0) <= new Date(props.goal.Target_Date + "T00:00:00")){
+                    return d
+                }  
+            }         
+        }
+    })
+
+    return newDataList
 }
 
+const getExercise = ((dataList) => {
+    const newDataList = dataList.filter((d) => {
+        for(const ex of d.Exercises){
+            if(ex.Exercise_ID === props.exercise.ID){
+                return d
+            }
+        }
+    })
 
-const sortedData = computed(() => {
+    return newDataList
+})
+
+const getMaxWeight = ((dataList) => {
+    const newData = dataList.map((d) => {
+        let maxWeight = {reps: 0, weight: 0}
+        for(const ex of d.Exercises){
+            if(ex.Exercise_ID === props.exercise.ID){
+                for(const entry of ex.Entries){
+                    if(entry.weight > maxWeight.weight){
+                        maxWeight = entry
+                    }
+                }
+                break
+            }
+        }
+        return {  x : d.Completed_At.toDate().setHours(0,0,0,0), 
+            y: maxWeight.weight,
+            r: maxWeight.reps
+        }
+    })
+    return newData
+})
+
+
+const getMaxDistance = ((dataList) => {
+    const newData = dataList.map((d) => {
+        let maxD = {distance: 0, duration: 0}
+        for(const ex of d.Exercises){
+            if(ex.Exercise_ID === props.exercise.ID){
+                for(const entry of ex.Entries){
+                    maxD.distance +=  entry.distance
+                    maxD.duration += entry.duration
+                }
+                break
+            }
+        }
+        return {  x : d.Completed_At.toDate().setHours(0,0,0,0), 
+            y: maxD.distance,
+            r: maxD.duration
+        }
+    })
+    return newData
+})
+
+const sortedData = computed (() => {
     if (props.data === undefined){
         return
     }
@@ -80,122 +113,85 @@ const sortedData = computed(() => {
         return
     }
 
-    // check if workout is completed
-    // check if workout has selected exercise exercise 
-    // check if exercise is strength or cardio
-    // check entries for max weight
-    // add to new object for strength { x:(date completed) y:(max weight) r: (reps of max weight)}
-    // add to new object for cardio { x:(date completed) y:(distance)}
+    let lineGraphData = []
+    let title = ""
+    lineGraphData = getExercise(getTimeFrame(props.data))
 
-    const linedata = []
-    for (const d of props.data) {
-        if(d.Completion || d.Completed_At !== null){
-            for(const ex of d.Exercises){
-                if(ex.Exercise_ID === props.exercise.ID){
-                    if(ex.Type === "strength"){
-                        const maxWeight = ex.Entries.reduce((a, b) => {
-                            console.log("a, b", a, b)
-                            if(a.weight > b.weight){
-                                return a.weight
-                            }
-                            else {
-                                return b.weight
-                            }
-                        })
-                        console.log("max weight, ", maxWeight)
-                        linedata.push({
-                            x: d.Completed_At,
-                        })
-                    }
-                    else if(ex.Type === "cardio"){
-                        const maxDistance = ex.Entries.reduce((a, b) => {
-                            a.distance - b.distance
-                        })
-                        console.log("max distance, ", maxDistance)
-                        linedata.push({
-                            x: d.Completed_At,
-                            y: maxDistance.distance,
-                            r: maxDistance.duration
-                        })  
-
-                    }
-                }
-            }
-        }
-            
+    if(props.exercise.Type == "strength") {
+        title = props.exercise.Name + " weight over time"
+        lineGraphData = getMaxWeight(lineGraphData)
     }
 
-    // const linedata = props.data.filter((element) => {
-    //     if(element.Completion === true){ 
-    //         for(const ex of element.Exercises){
-    //             if(ex.Exercise_ID === props.exercise.ID){
-    //                 return element
-    //             }
-    //         }
-            
-    //     }
-    // })
 
-    // linedata.sort((a, b) => {
-    //     if(a.Date > b.Date){
-    //         return 1
-    //     }
-    //     if(a.Date < b.Date){
-    //         return -1
-    //     }
-    //     else {
-    //         return 0
-    //     }
-    // })
+    if(props.exercise.Type == "cardio") {
+        title = props.exercise.Name + " distance over time"
+        lineGraphData = getMaxDistance(lineGraphData)
+    }
 
-    // console.log("min and max ", minAxis.value, maxAxis.value)
+
+    lineGraphData.sort((a, b) => {
+        if(a.x > b.x){
+            return 1
+        }
+        if(a.x < b.x){
+            return -1
+        }
+        else {
+            return 0
+        }
+    })
+
     const chartConfig = {
         data: {
         datasets: [{
-            label: "Workout Duration Over Time",
-            data: linedata
+            label: title,
+            data: lineGraphData,
+            borderColor: "rgb(66, 135, 245)"
         }],
-        
         },    
     }
     
-    console.log("linedata ", linedata)
+    console.log("Line Graph data ", lineGraphData)
     return chartConfig
     
 })
 
 
 const chartOptions = computed(() => {
+    let xAxisLabel = "Day"
+    let yAxisLabel = ""
+
+    if(props.exercise.Type === "strength"){
+        yAxisLabel = "Weight (lbs)"
+    }
+    if(props.exercise.Type === "cardio"){
+        yAxisLabel = "Distance (mi)"
+    }
 
     if(props.timeFrame === 1){
         minAxis.value = props.week.startOfWeek.setHours(0,0,0,0)
         maxAxis.value = props.week.endOfWeek.setHours(0,0,0,0)
     }
 
-    // if(props.timeFrame === 2){
-    //     // source https://stackoverflow.com/questions/13571700/get-first-and-last-date-of-current-month-with-javascript-or-jquery
-    //     minAxis.value = new Date(props.month.getFullYear(), props.month.getMonth(), 1, 23, 59, 59).toLocaleString("default")
-    //     maxAxis.value = getMaxMonthDay(props.month)
-    //     console.log("max, min ", minAxis.value, maxAxis.value)
-    // }
-
     if (props.goal !== null && props.timeFrame === 3){
-        // console.log("goal, ", props.goal.Start_Date, props.goal.Target_Date)
         minAxis.value = props.goal.Start_Date
         maxAxis.value = props.goal.Target_Date
     }
 
-    // console.log("min and max ", minAxis.value, maxAxis.value)
     const optConfig = {
         options: {
             parsing: {
-                xAxisKey: "Date",
-                yAxisKey: "Duration"
+                xAxisKey: "x",
+                yAxisKey: "y"
             },
             responsive: true,
             maintainAspectRatio: true,
             scales: {
                 x: {
+                    title: {
+                        display: true,
+                        text: xAxisLabel
+                    },
                     offset: true,
                     min: minAxis.value,
                     max: maxAxis.value,
@@ -209,7 +205,14 @@ const chartOptions = computed(() => {
                     bounds: "ticks",
                 },
                 y: {
+                    title: {
+                        display: true,
+                        text: yAxisLabel
+                    },
                     min: 0,
+                    ticks: {
+                        precision: 0
+                    }
                 }
             }
         }
@@ -224,6 +227,7 @@ const chartOptions = computed(() => {
     <main>
         <div class="linegraph-div" v-if="props.timeFrame !== 0">
             <Line v-if="sortedData !== undefined" id="linegraph" :data="sortedData.data" :options="chartOptions.options">Cannot load chart</Line>
+            <p v-else>Nothing to show.</p>
         </div>
     </main>
 </template>

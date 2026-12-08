@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, computed } from 'vue'
+import { ref, watch, watchEffect } from 'vue'
 import { storeToRefs } from 'pinia'
 
 import { useAuthStore } from '@/stores/authStore'
@@ -27,6 +27,7 @@ const errorMessage = ref('')
 const isLoading = ref(false)
 const workoutFullData = ref([])
 
+// Overview (Pie) chart variables, 
 const selectedGoal = ref(null)
 const currDate = new Date()
 // source: https://stackoverflow.com/questions/5210376/how-to-get-first-and-last-day-of-the-current-week-in-javascript
@@ -37,6 +38,7 @@ const selectedWeek = ref({
 const selectedMonth = ref(new Date)
 const timeFrame = ref(0)
 
+// Progress (Line) graph variables,
 const selectedGoalP = ref(null)
 const selectedWeekP = ref({
   startOfWeek: new Date(currDate.setDate(currDate.getDate() - currDate.getDay())),
@@ -60,13 +62,13 @@ const possibleWeekExercises = ((startTime, endTime) => {
     if(d.Completed_At !== null){
       if(d.Completed_At.toDate().setHours(0,0,0,0) >= startTime.setHours(0,0,0,0) && d.Completed_At.toDate().setHours(0,0,0,0) <= endTime.setHours(0,0,0,0)){
         for(const ex of d.Exercises){
-          exSet.add(JSON.stringify({Name: ex.Name, ID: ex.Exercise_ID}))
+          exSet.add(JSON.stringify({Name: ex.Name, ID: ex.Exercise_ID, Type: ex.Type}))
         }
       }    
     }
   }
 
-    const exercises = new Set()
+  const exercises = new Set()
   for(const str of exSet){
     exercises.add(JSON.parse(str))
   }
@@ -84,7 +86,7 @@ const possibleGoalExercises = ((startTime, endTime) => {
     if(d.Completed_At !== null){
       if(d.Completed_At.toDate().setHours(0,0,0,0) >= new Date(startTime.Start_Date + "T00:00:00") && d.Completed_At.toDate().setHours(0,0,0,0) <= new Date(endTime.Target_Date + "T00:00:00")){
         for(const ex of d.Exercises){
-          exSet.add(JSON.stringify({Name: ex.Name, ID: ex.Exercise_ID}))
+          exSet.add(JSON.stringify({Name: ex.Name, ID: ex.Exercise_ID, Type: ex.Type}))
         }
       }    
     }
@@ -201,7 +203,7 @@ watch(
       </header>
       <section class="stats-section">
         <div class="stats-grid">
-          <!-- <div class="g-stats-input-card">
+          <div class="g-stats-input-card">
             <div class="goal-stats-card-header">
               <h2>Overview Statisitics</h2>
             </div> 
@@ -237,7 +239,7 @@ watch(
               <p>{{ selectedMonth.toLocaleString("default", {month: "short"}) }} {{ selectedMonth.getFullYear() }}</p>
               <input type="button" @click="selectedMonth = nextMonth(selectedMonth)" id="month" name="month" value=">">
             </div>
-          </div> -->
+          </div>
 
           <article class="g-stats-output-card">
             <div class="goal-stats-card-graph">
@@ -274,13 +276,6 @@ watch(
                   to {{ selectedWeekP.endOfWeek.toLocaleString("default", {month: "short"}) }} {{ selectedWeekP.endOfWeek.getDate() }}</p>
                 <input type="button" @click="selectedWeekP = nextWeek(selectedWeekP); Weekexercises = possibleWeekExercises(selectedWeekP.startOfWeek, selectedWeekP.endOfWeek)" value=">">
               </div>
-              
-              <!-- <div v-if="timeFrameP == 2" class="monthPicker">
-                <label for="month">Select a month: </label>
-                <input type="button" @click="selectedMonthP = prevMonth(selectedMonthP)" id="monthButton" name="month" value="<">
-                <p>{{ selectedMonthP.toLocaleString("default", {month: "short"}) }} {{ selectedMonthP.getFullYear() }}</p>
-                <input type="button" @click="selectedMonthP = nextMonth(selectedMonthP)" id="month" name="month" value=">">
-              </div> -->
 
               <div v-if="timeFrameP !== 0" class="exerciseDropDown">
                 <label for="exercisesDropdown" > Pick an exercise: </label>
@@ -288,14 +283,14 @@ watch(
                     <option v-if="Weekexercises.size !== 0" v-for="ex in Weekexercises" :id="ex.ID" :value="ex">
                       {{ ex.Name }}
                     </option>
-                    <option v-else :value="null">No exercises completed within this time frame.</option>
+                    <option v-else :value="null">No exercises completed.</option>
                   </select>
 
                   <select v-if="timeFrameP === 3" id="exerciseDropDown" v-model="selectedExercise">
                     <option v-if="Goalexercises.size !== 0" v-for="ex in Goalexercises" :id="ex.ID" :value="ex">
                       {{ ex.Name }}
                     </option>
-                    <option v-else :value="null">No exercises completed within this time frame.</option>
+                    <option v-else :value="null">No exercises completed.</option>
                   </select>
               </div>
               
