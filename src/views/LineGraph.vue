@@ -30,6 +30,8 @@ const props = defineProps(["data", "goal", "timeFrame", "week", "month", "exerci
 
 const minAxis = ref(new Date())
 const maxAxis = ref(new Date())
+const isLoading = ref(false)
+let title = ""
 
 
 function getTimeFrame (dataList) {
@@ -98,14 +100,16 @@ const getMaxDistance = ((dataList) => {
             }
         }
         return {  x : d.Completed_At.toDate().setHours(0,0,0,0), 
-            y: maxD.distance,
-            r: maxD.duration
+            y: maxD.duration,
+            r: maxD.distance
         }
     })
     return newData
 })
 
 const sortedData = computed (() => {
+    isLoading.value = true
+    try{
     if (props.data === undefined){
         return
     }
@@ -114,7 +118,6 @@ const sortedData = computed (() => {
     }
 
     let lineGraphData = []
-    let title = ""
     lineGraphData = getExercise(getTimeFrame(props.data))
 
     if(props.exercise.Type == "strength") {
@@ -124,7 +127,7 @@ const sortedData = computed (() => {
 
 
     if(props.exercise.Type == "cardio") {
-        title = props.exercise.Name + " distance over time"
+        title = "Duration spent " + props.exercise.Name + " over time"
         lineGraphData = getMaxDistance(lineGraphData)
     }
 
@@ -144,15 +147,27 @@ const sortedData = computed (() => {
     const chartConfig = {
         data: {
         datasets: [{
-            label: title,
+            type: "line",
             data: lineGraphData,
-            borderColor: "rgb(66, 135, 245)"
-        }],
+            borderColor: "rgb(66, 135, 245)",
+            pointRadius: 0
+        }, 
+        {
+            type: "bubble",
+            data: lineGraphData,
+            borderColor: "rgb(66, 135, 245)" 
+        }]
         },    
     }
     
-    console.log("Line Graph data ", lineGraphData)
     return chartConfig
+    }
+    catch(err){
+        console.error(err)
+    }
+    finally{
+        isLoading.value = false
+    }
     
 })
 
@@ -165,7 +180,7 @@ const chartOptions = computed(() => {
         yAxisLabel = "Weight (lbs)"
     }
     if(props.exercise.Type === "cardio"){
-        yAxisLabel = "Distance (mi)"
+        yAxisLabel = "Duration (min)"
     }
 
     if(props.timeFrame === 1){
@@ -180,12 +195,36 @@ const chartOptions = computed(() => {
 
     const optConfig = {
         options: {
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: title,
+                    position: 'top',
+                    align: 'center'
+
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            if(props.exercise.Type === "strength"){
+                                return "weight: " + context.raw.y + "lbs" + ", reps: " + context.raw.r
+                            }
+                            if(props.exercise.Type === "cardio"){
+                                return "Minutes: " + context.raw.y + ", miles: " + context.raw.r
+                            }
+                        }
+                    }
+                }
+            },
             parsing: {
                 xAxisKey: "x",
                 yAxisKey: "y"
             },
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
             scales: {
                 x: {
                     title: {
@@ -224,20 +263,32 @@ const chartOptions = computed(() => {
 </script>
 
 <template>
-    <main>
+    <main>          
+        <div class="curr-loading" v-if="isLoading">
+            <p>Loading Graph</p>
+        </div>
         <div class="linegraph-div" v-if="props.timeFrame !== 0">
             <Line v-if="sortedData !== undefined" id="linegraph" :data="sortedData.data" :options="chartOptions.options">Cannot load chart</Line>
-            <p v-else>Nothing to show.</p>
+            <p class="no-graph" v-else>Nothing to show.</p>
         </div>
     </main>
 </template>
 
 <style scoped>
 
-/* .linegraph-div {
+.linegraph-div {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
-} */
+  min-height: 225px;
+  width: 100%;
+} 
+
+.no-graph {
+    font-size: 1rem;
+    color: #527b60;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
 
 </style>

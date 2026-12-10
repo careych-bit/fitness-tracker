@@ -21,7 +21,7 @@ ChartJS.register(
 )
 
 const props = defineProps(["data", "goal", "timeFrame", "month", "week"]);
-
+const isLoading = ref(false)
 
 function sumCategory (data) {
     const categories = {
@@ -42,11 +42,18 @@ function sumCategory (data) {
         }
     }
 
-    
+    for(const [key, value] of Object.entries(categories)){
+        if(value === 0){
+            delete categories[key]
+        }
+    }
+
     return categories
 }
 
 const sortedData = computed (() => {
+    isLoading.value = true
+    try{
     if (props.data === null){
         return
     }
@@ -87,16 +94,17 @@ const sortedData = computed (() => {
         }
     }
 
+    if(chartData.length === 0){
+        return null
+    }
     const catData = sumCategory(chartData)
-
-
     const label = Object.keys(catData)
     const dataset = Object.values(catData)
+
     // background color uses Okabe & Ito color pallet
     const chartConfig = { 
         labels: label,
         datasets: [{
-            label: "Exercise Type Breakdown",
             data: dataset,
             backgroundColor: [
                 "rgba(204, 121, 167, 1)",
@@ -110,25 +118,67 @@ const sortedData = computed (() => {
         }],
     }
     return chartConfig
+    }
+    catch(err){
+        console.error(err)
+    }
+    finally{
+        isLoading.value = false
+    }
 }) 
 
 const dataOptions = computed (() => {
     const optConfig = {
         options: {
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Number of Exercises Completed per Category',
+                    position: 'top',
+                    align: 'center'
+
+                },
+                legend: {
+                    position: 'bottom'
+                }
+            }
         }
     }
 
     return optConfig
 })
 
-
 </script>
 
 <template>
-    <div id="piechart-div">
-        <Pie v-if="sortedData !== undefined" :data="sortedData" :options="dataOptions">Cannot load chart.</Pie>
-        <p v-else>Nothing to show.</p>
-    </div>
+    <main>
+        <div v-if="isLoading">
+            <p>Loading Graph</p>
+        </div>
+        <div id="piechart-div">
+            <Pie v-if="sortedData !== null" :data="sortedData" :options="dataOptions.options">Cannot load chart.</Pie>
+            <p class="no-graph" v-else>Nothing to show.</p>
+        </div>
+    </main>
 </template>
+
+<style scoped>
+
+.piechart-div {
+  display: grid;
+  gap: 20px;
+  /* min-height: 200px;
+  min-width: 300px; */
+}
+
+.no-graph {
+    font-size: 1rem;
+    color: #527b60; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+</style>
