@@ -45,19 +45,92 @@ async function login() {
 </script>
 
 <template>
-  <div>
-    <h1>Login</h1>
+  <div class="parent-of-login">
+    <div class="login-card"> 
+      <div class="login-title">
+        <h1>Login</h1>
+      </div>
 
-    <input v-model="email" type="email" placeholder="Email" />
+      <div class="email-input">
+        <label>Email: </label>
+        <input v-model="email" type="email" placeholder="Email" />
+      </div>
 
-    <input v-model="password" type="password" placeholder="Password" />
+      <div class="password-input">
+        <label>Password: </label>
+        <input v-model="password" type="password" placeholder="Password" @keypress.enter="login"/>
+      </div>
 
-    <button type="button" :disabled="isLoading" @click="login">
-      {{ isLoading ? 'Logging in...' : 'Login' }}
-    </button>
-    <p v-if="errorMessage">
-      {{ errorMessage }}
-    </p>
-    <p>Don't have an account? <router-link to="/register">Register here</router-link>.</p>
+      <button class="login-button" type="button" :disabled="isLoading" @click="login">
+        {{ isLoading ? 'Logging in...' : 'Login' }}
+      </button>
+
+      <div class="log-err-message">
+        <p v-if="errorMessage">
+          {{ errorMessage }}
+        </p>
+      </div>
+
+      <p class="log-message">Don't have an account? <router-link to="/register">Register here</router-link>.</p>
+
+    </div>
   </div>
 </template>
+
+<style scoped>
+.parent-of-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  height: 100vh;
+}
+
+.login-card {
+  background: #e1e8e3;
+  border-radius: 12px;
+  padding: 28px;
+  font-family: Arial, sans-serif;
+  color: #263d32;
+  width: 40%;
+  min-width: 200px;
+}
+
+.login-title {
+  width: 100%;
+}
+
+.login-title h1 {
+  display: grid;
+  justify-content: center;
+}
+
+input, label {
+  margin: 10px
+}
+
+.login-button {
+  margin: 10px;
+  background-color: #263d32;
+  color: #e1e8e3;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+  border: None;
+  padding: 5px;
+  min-width: 75px;
+}
+
+.log-err-message {
+  width: 100%;
+  display: grid;
+  justify-content: center;
+  color: red;
+}
+
+.log-message {
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+</style>
