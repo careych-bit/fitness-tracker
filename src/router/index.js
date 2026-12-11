@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHashHistory } from 'vue-router'
 
 import ExercisesView from '../views/ExercisesView.vue'
 import LoginView from '../views/LoginView.vue'
@@ -12,7 +12,7 @@ import NotFoundView from '../views/NotFoundView.vue'
 import { useAuthStore } from '@/stores/authStore'
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHashHistory(import.meta.env.BASE_URL),
 
   routes: [
     {
