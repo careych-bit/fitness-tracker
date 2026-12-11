@@ -210,10 +210,10 @@ const chartOptions = computed(() => {
                     callbacks: {
                         label: function(context) {
                             if(props.exercise.Type === "strength"){
-                                return "weight: " + context.raw.y + "lbs" + ", reps: " + context.raw.r
+                                return context.raw.y + "lbs" + ", " + context.raw.r + " reps"
                             }
                             if(props.exercise.Type === "cardio"){
-                                return "Minutes: " + context.raw.y + ", miles: " + context.raw.r
+                                return context.raw.y + " minutes, " + context.raw.r + " miles: "
                             }
                         }
                     }

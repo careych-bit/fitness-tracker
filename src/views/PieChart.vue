@@ -23,6 +23,16 @@ ChartJS.register(
 const props = defineProps(["data", "goal", "timeFrame", "month", "week"]);
 const isLoading = ref(false)
 
+const getCatColor = (cat) => {
+    return cat === "Arms"? "rgba(204, 121, 167, 1)" :
+            cat === "Legs"? "rgba(213, 94, 0, 1)" :
+            cat === "Chest"? "rgba(0, 114, 178, 1)" :
+            cat === "Back"? "rgba(240, 228, 66, 1)" :
+            cat === "Shoulders"? "rgba(0, 158, 115, 1)" :
+            cat === "Core"? "rgba(86, 180, 233, 1)" :
+            cat === "Cardio"? "rgba(230, 159, 0, 1)" : "rgb(0,0,0)"
+}
+
 function sumCategory (data) {
     const categories = {
         Chest: 0,
@@ -38,7 +48,6 @@ function sumCategory (data) {
         for(const ex of d.Exercises){
             const cat = ex.Category
             categories[cat] += 1
-
         }
     }
 
@@ -98,23 +107,21 @@ const sortedData = computed (() => {
         return null
     }
     const catData = sumCategory(chartData)
+
     const label = Object.keys(catData)
     const dataset = Object.values(catData)
+
+    const colorData = []
+    label.forEach((cat) => {
+        colorData.push(getCatColor(cat))
+    })
 
     // background color uses Okabe & Ito color pallet
     const chartConfig = { 
         labels: label,
         datasets: [{
             data: dataset,
-            backgroundColor: [
-                "rgba(204, 121, 167, 1)",
-                "rgba(213, 94, 0, 1)",
-                "rgba(0, 114, 178, 1)",
-                "rgba(240, 228, 66, 1)",
-                "rgba(0, 158, 115, 1)",
-                "rgba(86, 180, 233, 1)",
-                "rgba(230, 159, 0, 1)"
-            ]
+            backgroundColor: colorData
         }],
     }
     return chartConfig
