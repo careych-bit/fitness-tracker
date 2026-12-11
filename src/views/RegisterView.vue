@@ -84,31 +84,118 @@ async function register() {
     isLoading.value = false
   }
 }
+
 </script>
 
 <template>
-  <div>
-    <h1>Register</h1>
+  <div class="parent-of-regcard">
+    <div class="reg-card">
+      <div class="reg-title">
+        <h1>Register</h1>
+      </div>
 
-    <input v-model="email" type="email" placeholder="Email" />
+      <div class="reg-inputs">
+        <label>Email: </label>
 
-    <input v-model="password" type="password" placeholder="Password" />
+        <input v-model="email" type="email" placeholder="Email" />
 
-    <input v-model="confirmPassword" type="password" placeholder="Confirm Password" />
+        <div class="password-input">
+          <label>Passsword: </label>
 
-    <button type="button" :disabled="isLoading" @click="register">
-      {{ isLoading ? 'Creating account...' : 'Register' }}
-    </button>
+          <input v-model="password" type="password" placeholder="Password" />
 
-    <p v-if="errorMessage">
-      {{ errorMessage }}
-    </p>
+          <input v-model="confirmPassword" type="password" placeholder="Confirm Password" @keypress.enter="register" />
 
-    <p v-if="successMessage">
-      {{ successMessage }}
-    </p>
+          <button class="reg-button" type="button" :disabled="isLoading" @click="register">
+            {{ isLoading ? 'Creating account...' : 'Register' }}
+          </button>
+        </div>
 
-    <p>After registering, please check your email for a verification link before logging in.</p>
-    <p>Already have an account? <router-link to="/login">Login here</router-link>.</p>
+      </div>
+
+      <div class="reg-err-message">
+        <p v-if="errorMessage">
+          {{ errorMessage }}
+        </p>
+
+        <p v-if="successMessage">
+          {{ successMessage }}
+        </p>
+      </div>
+      
+      <div class="reg-message">
+        <p>After registering, please check your email for a verification link before logging in.</p>
+        <p>Already have an account? <router-link to="/login">Login here</router-link>.</p>
+      </div>
+      </div>
   </div>
 </template>
+
+<style scoped>
+
+.parent-of-regcard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  height: 100vh;
+  margin: 22px;
+}
+
+.reg-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  background: #e1e8e3;
+  border-radius: 12px;
+  padding: 28px;
+  font-family: Arial, sans-serif;
+  color: #263d32;
+}
+
+.reg-title {
+  width: 100%;
+}
+
+.reg-title h1 {
+  display: grid;
+  justify-content: center;
+}
+
+input, label {
+  margin: 10px
+}
+
+.reg-button {
+  margin: 10px;
+  background-color: #263d32;
+  color: #e1e8e3;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+  border: None;
+  padding: 5px;
+  min-width: 75px;
+}
+
+.reg-err-message {
+  width: 100%;
+  display: grid;
+  justify-content: center;
+}
+
+.reg-err-message > :first-child {
+  color: red;
+}
+
+.reg-err-message > :nth-child(2) {
+  color: green;
+}
+
+.reg-message {
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+</style>
