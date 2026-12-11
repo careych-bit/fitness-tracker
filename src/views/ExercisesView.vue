@@ -28,6 +28,17 @@ const filteredExercises = computed(() => {
 onMounted(() => {
   exerciseStore.fetchExercises()
 })
+
+const getCatColor = (cat) => {
+  return cat === "Arms"? "rgba(204, 121, 167, 1)" :
+        cat === "Legs"? "rgba(213, 94, 0, 1)" :
+        cat === "Chest"? "rgba(0, 114, 178, 1)" :
+        cat === "Back"? "rgba(240, 228, 66, 1)" :
+        cat === "Shoulders"? "rgba(0, 158, 115, 1)" :
+        cat === "Core"? "rgba(86, 180, 233, 1)" :
+        cat === "Cardio"? "rgba(230, 159, 0, 1)" : "rgb(0,0,0)"
+}
+
 </script>
 
 <template>
@@ -65,7 +76,7 @@ onMounted(() => {
       <section v-else class="exercise-grid">
         <article v-for="exercise in filteredExercises" :key="exercise.id" class="exercise-card">
           <h2>{{ exercise.name }}</h2>
-          <p class="exercise-category">
+          <p class="exercise-category" :style="{backgroundColor: getCatColor(exercise.category)}">
             {{ exercise.category }}
           </p>
           <p>
@@ -165,6 +176,7 @@ onMounted(() => {
   border-radius: 4px;
   font-size: 0.875rem;
   font-weight: 600;
+  color: white;
 }
 
 .no-results {
