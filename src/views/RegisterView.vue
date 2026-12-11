@@ -97,14 +97,14 @@ async function register() {
       <div class="reg-inputs">
         <label>Email: </label>
 
-        <input class="email-input" v-model="email" type="email" placeholder="Email" />
+        <input v-model="email" type="email" placeholder="Email" />
 
         <div class="password-input">
           <label>Passsword: </label>
 
-          <input class="pass-input" v-model="password" type="password" placeholder="Password" />
+          <input v-model="password" type="password" placeholder="Password" />
 
-          <input class="pass-input" v-model="confirmPassword" type="password" placeholder="Confirm Password" @keypress.enter="register" />
+          <input v-model="confirmPassword" type="password" placeholder="Confirm Password" @keypress.enter="register" />
 
           <button class="reg-button" type="button" :disabled="isLoading" @click="register">
             {{ isLoading ? 'Creating account...' : 'Register' }}
@@ -176,7 +176,7 @@ input, label {
   cursor: pointer;
   border: None;
   padding: 5px;
-  width: 75px;
+  min-width: 75px;
 }
 
 .reg-err-message {
@@ -197,6 +197,5 @@ input, label {
   margin-left: 10px;
   margin-right: 10px;
 }
-
 
 </style>
