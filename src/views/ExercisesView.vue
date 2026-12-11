@@ -32,64 +32,86 @@ onMounted(() => {
 
 <template>
   <main class="exercise-library">
-    <header class="page-header">
-      <h1>Exercise Library</h1>
-      <p>Browse exercises by category and muscle group.</p>
-    </header>
+    <div class="exercise-container">
+      <header class="page-header">
+        <h1>Exercise Library</h1>
+        <p>Browse exercises by category and muscle group.</p>
+      </header>
 
-    <section class="exercise-filters">
-      <label for="search">Search:</label>
+      <section class="exercise-filters">
+        <label for="search">Search:</label>
 
-      <input id="search" v-model="searchQuery" type="text" placeholder="Search exercises..." />
+        <input id="search" v-model="searchQuery" type="text" placeholder="Search exercises..." />
 
-      <label for="category">Filter by category:</label>
+        <label for="category">Filter by category:</label>
 
-      <select id="category" v-model="selectedCategory">
-        <option v-for="category in categories" :key="category" :value="category">
-          {{ category }}
-        </option>
-      </select>
-    </section>
+        <select id="category" v-model="selectedCategory">
+          <option v-for="category in categories" :key="category" :value="category">
+            {{ category }}
+          </option>
+        </select>
+      </section>
 
-    <p v-if="isLoading" class="exercise-status">Loading exercises...</p>
+      <p v-if="isLoading" class="exercise-status">Loading exercises...</p>
 
-    <p v-else-if="errorMessage" class="exercise-status">
-      {{ errorMessage }}
-    </p>
+      <p v-else-if="errorMessage" class="exercise-status">
+        {{ errorMessage }}
+      </p>
 
-    <p v-else-if="filteredExercises.length === 0" class="no-results">
-      No exercises match your search.
-    </p>
+      <p v-else-if="filteredExercises.length === 0" class="no-results">
+        No exercises match your search.
+      </p>
 
-    <section v-else class="exercise-grid">
-      <article v-for="exercise in filteredExercises" :key="exercise.id" class="exercise-card">
-        <h2>{{ exercise.name }}</h2>
-        <p class="exercise-category">
-          {{ exercise.category }}
-        </p>
-        <p>
-          <strong>Muscle Group:</strong>
-          {{ exercise.muscleGroup }}
-        </p>
-        <p>{{ exercise.description }}</p>
-      </article>
-    </section>
+      <section v-else class="exercise-grid">
+        <article v-for="exercise in filteredExercises" :key="exercise.id" class="exercise-card">
+          <h2>{{ exercise.name }}</h2>
+          <p class="exercise-category">
+            {{ exercise.category }}
+          </p>
+          <p>
+            <strong>Muscle Group:</strong>
+            {{ exercise.muscleGroup }}
+          </p>
+          <p>{{ exercise.description }}</p>
+        </article>
+      </section>
+    </div>
   </main>
 </template>
 
 <style scoped>
 .exercise-library {
-  max-width: 1200px;
+  /* max-width: 1200px; */
   margin: 0 auto;
   padding: 2rem 1rem;
+
+  min-height: 100vh;
+  padding: 40px 24px;
+  background: #f5f7f6;
+  color: #26352e;
+  font-family: Arial, sans-serif;
+}
+
+.exercise-container {
+  max-width: 1100px;
+  margin: 0 auto;
 }
 
 .page-header {
   margin-bottom: 2rem;
+  color: #263d32;
 }
 
 .page-header h1 {
   margin-bottom: 0.5rem;
+  font-size: 32px;
+  color: #263d32;
+}
+
+.page-header p {
+  font-size: 16px;
+  font-weight: bold;
+  color: #66756c;
 }
 
 .exercise-filters {
@@ -108,6 +130,10 @@ onMounted(() => {
   font: inherit;
 }
 
+.exercise-filters label {
+  font-weight: bold;
+}
+
 .exercise-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -118,11 +144,17 @@ onMounted(() => {
   padding: 1.25rem;
   border: 1px solid #ddd;
   border-radius: 8px;
+  background-color: white;
+  box-shadow: 0 2px 8px rgba(30, 60, 40, 0.04);
 }
 
 .exercise-card h2 {
   margin-top: 0;
   margin-bottom: 0.5rem;
+}
+
+.exercise-card > :last-child  {
+  color: #66756c;
 }
 
 .exercise-category {
