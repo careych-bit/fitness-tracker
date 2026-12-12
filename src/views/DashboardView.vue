@@ -27,7 +27,7 @@ const errorMessage = ref('')
 const isLoading = ref(false)
 const workoutFullData = ref([])
 
-// Overview (Pie) chart variables, 
+// Overview (Pie) chart variables,
 const currDate = new Date()
 const startWeek =  new Date(currDate.setDate(currDate.getDate() - currDate.getDay()))
 const endWeek = new Date(currDate.setDate(currDate.getDate() + (6 - currDate.getDay())))
@@ -55,19 +55,19 @@ const selectedExercise = ref(null)
 const WeekexercisesP = ref(new Set())
 
 function possibleWeekExercises (startTime, endTime) {
-  if(workoutFullData === null){
+  if(workoutFullData.value === null){
     return
   }
 
   const exSet = new Set()
-  
+
   for(const d of workoutFullData.value){
-    if(d.Completion){
+    if (d.Completion && d.Completed_At) {
       if(d.Completed_At.toDate().setHours(0,0,0,0) >= startTime.setHours(0,0,0,0) && d.Completed_At.toDate().setHours(0,0,0,0) <= endTime.setHours(0,0,0,0)){
         for(const ex of d.Exercises){
           exSet.add(JSON.stringify({Name: ex.Name, ID: ex.Exercise_ID, Type: ex.Type}))
         }
-      }    
+      }
     }
   }
 
@@ -79,19 +79,19 @@ function possibleWeekExercises (startTime, endTime) {
 }
 
 const possibleGoalExercises = ((startTime, endTime) => {
-  if(workoutFullData === null){
+  if(workoutFullData.value === null){
     return
   }
 
   const exSet = new Set()
-  
+
   for(const d of workoutFullData.value){
     if(d.Completed_At !== null){
       if(d.Completed_At.toDate().setHours(0,0,0,0) >= new Date(startTime.Start_Date + "T00:00:00") && d.Completed_At.toDate().setHours(0,0,0,0) <= new Date(endTime.Target_Date + "T00:00:00")){
         for(const ex of d.Exercises){
           exSet.add(JSON.stringify({Name: ex.Name, ID: ex.Exercise_ID, Type: ex.Type}))
         }
-      }    
+      }
     }
   }
 
@@ -113,7 +113,7 @@ const nextMonth = (date) => {
 const prevWeek = (date) => {
   const start = date.startOfWeek.getDate() - 7
   const end = date.endOfWeek.getDate() - 7
-  
+
   const startDate = new Date(date.startOfWeek.setDate(start))
   const endDate = new Date(date.endOfWeek.setDate(end))
   return {
@@ -125,7 +125,7 @@ const prevWeek = (date) => {
 const nextWeek = (date) => {
   const start = date.startOfWeek.getDate() + 7
   const end = date.endOfWeek.getDate() + 7
-  
+
   const startDate = new Date(date.startOfWeek.setDate(start))
   const endDate = new Date(date.endOfWeek.setDate(end))
   return {
@@ -167,7 +167,7 @@ async function loadWorkouts() {
                 Exercises: workoutData.Exercises
 
             })
-        })  
+        })
     }
     catch(error){
         console.error(error)
@@ -184,11 +184,11 @@ watch(
     if (user) {
       loadWorkouts()
       await goalStore.fetchGoals()
-    } 
+    }
     else {
       workoutFullData.value = []
       goalStore.clearGoals()
-      
+
     }
   },
     { immediate: true }
@@ -209,7 +209,7 @@ watch(
             <div class="o-stats-input-card">
               <div class="o-stats-card-header">
                 <h2>Overview Statisitics</h2>
-              </div> 
+              </div>
 
               <div class="timeFrame-picker">
                 <label class="timeFrame-label" for="TimeFrame">Pick a time frame: </label>
@@ -223,15 +223,15 @@ watch(
               <div v-if="timeFrame == 3" class="goal-dropdown">
                 <label class="glabel-dropdown" for="selectGoal">Select a goal: </label>
                   <select class="goal-dropdown-button" id="selectGoal" v-model="selectedGoal">
-                    <option v-if="goals.length !== 0" v-for="goal in goals" :key="goal.id" :value="goal"> 
+                    <option v-if="goals.length !== 0" v-for="goal in goals" :key="goal.id" :value="goal">
                       {{ goal.Target }} workout(s), from {{ goal.Start_Date.slice(5)}} to {{ goal.Target_Date.slice(5) }}, {{ goal.Target_Date.slice(0, -6) }}
                     </option>
                     <option v-else :value="null">
                       No goals to select from
                     </option>
-                  </select>    
-              </div>  
-            
+                  </select>
+              </div>
+
               <div v-if="timeFrame == 1" class="weekPicker">
                 <label class="week-label" for="week">Select a week: </label>
                 <div class="week-button">
@@ -257,7 +257,7 @@ watch(
               <div class="goal-stats-card-graph">
                 <PieChart v-if="timeFrame !== 0" :data="workoutFullData" :goal="selectedGoal" :timeFrame="timeFrame" :week="selectedWeek" :month="selectedMonth" ></PieChart>
               </div>
-            </article> 
+            </article>
           </div>
 
           <div class="progress-group">
@@ -276,15 +276,15 @@ watch(
                 <div v-if="timeFrameP == 3" class="goal-dropdown">
                   <label class="glabel-dropdown" for="selectGoal">Select a goal: </label>
                     <select class="goal-dropdown-button" id="selectGoal" v-model="selectedGoalP" @change="Goalexercises = possibleGoalExercises(selectedGoalP, selectedGoalP)">
-                      <option v-if="goals.length !== 0" v-for="goal in goals" :key="goal.id" :value="goal"> 
+                      <option v-if="goals.length !== 0" v-for="goal in goals" :key="goal.id" :value="goal">
                         {{ goal.Target }} workouts, from {{ goal.Start_Date.slice(5)}} to {{ goal.Target_Date.slice(5) }}, {{ goal.Target_Date.slice(0, -6) }}
                       </option>
                       <option v-else :value="null">
                         No goals to select from
                       </option>
-                    </select>    
-                </div>  
-            
+                    </select>
+                </div>
+
                 <div v-if="timeFrameP == 1" class="weekPicker">
                   <label week-label for="week">Select a week: </label>
                   <div class="week-button">
@@ -399,7 +399,7 @@ watch(
   border: 1px solid #e1e8e3;
   border-radius: 12px;
   padding: 22px;
-  box-shadow: 0 2px 8px rgba(30, 60, 40, 0.04); 
+  box-shadow: 0 2px 8px rgba(30, 60, 40, 0.04);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -410,7 +410,7 @@ watch(
   border: 1px solid #e1e8e3;
   border-radius: 12px;
   padding: 22px;
-  box-shadow: 0 2px 8px rgba(30, 60, 40, 0.04); 
+  box-shadow: 0 2px 8px rgba(30, 60, 40, 0.04);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -456,15 +456,15 @@ background-color: #527b60;
 }
 
 option {
-  background-color: white; 
+  background-color: white;
   font-size: 14px;
-  color: #26352e; 
+  color: #26352e;
   font-family: Arial, sans-serif;
 }
 
 .stats-will-appear {
   font-size: 1rem;
-  color: #527b60;  
+  color: #527b60;
   font-family: Arial, sans-serif;
   display: flex;
   justify-content: center;
@@ -490,7 +490,7 @@ option {
   display: flex;
   flex-wrap: wrap;
   font-size: 1rem;
-  color: rgb(102, 117, 108); 
+  color: rgb(102, 117, 108);
   padding-right: 5px;
   padding-top: 5px;
   padding-bottom: 5px;
