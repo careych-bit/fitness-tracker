@@ -10,7 +10,9 @@ import {
   Title,
   Tooltip,
   Legend,
-  TimeScale
+  TimeScale,
+  LineController,
+  BubbleController
 } from 'chart.js'
 import { Line } from 'vue-chartjs'
 import 'chartjs-adapter-date-fns';
@@ -23,7 +25,9 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
-  TimeScale
+  TimeScale,
+  LineController,
+  BubbleController
 )
 
 const props = defineProps(["data", "goal", "timeFrame", "week", "month", "exercise"]);
